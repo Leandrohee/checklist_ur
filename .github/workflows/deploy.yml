@@ -16,6 +16,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      # Checkout obrigatório antes de referenciar a action local ./.github/deploy
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Run Deploy stage
         id: deployment
         uses: ./.github/deploy

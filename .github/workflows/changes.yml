@@ -1,0 +1,50 @@
+# ==============================================================================
+# Workflow Reutilizável: .github/workflows/changes.yml
+# Finalidade:
+#   Executar a etapa inicial de detecção de alterações do repositório para
+#   definir os gatilhos condicionais das etapas subsequentes da pipeline.
+# ==============================================================================
+name: Detect Changes
+
+on:
+  workflow_call:
+    inputs:
+      force_all:
+        description: "Força execução de todas as etapas (ex: disparo manual)"
+        required: false
+        type: boolean
+        default: false
+    outputs:
+      run_lint:
+        description: "Flag condicional para executar a etapa de lint"
+        value: ${{ jobs.detect.outputs.run_lint }}
+      run_build:
+        description: "Flag condicional para executar a etapa de build"
+        value: ${{ jobs.detect.outputs.run_build }}
+      run_deploy:
+        description: "Flag condicional para executar a etapa de deploy"
+        value: ${{ jobs.detect.outputs.run_deploy }}
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      run_lint: ${{ steps.filter.outputs.run_lint }}
+      run_build: ${{ steps.filter.outputs.run_build }}
+      run_deploy: ${{ steps.filter.outputs.run_deploy }}
+    steps:
+      # fetch-depth: 0 garante histórico completo para comparar BEFORE_SHA e AFTER_SHA no push.
+      - name: Checkout repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed files for conditional stages
+        id: filter
+        uses: ./.github/changes
+        with:
+          force-all: ${{ inputs.force_all }}
+          event-name: ${{ github.event_name }}
+          before-sha: ${{ github.event.before || '' }}
+          after-sha: ${{ github.sha }}
+          base-ref: ${{ github.base_ref || '' }}

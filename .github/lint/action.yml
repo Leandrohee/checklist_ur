@@ -1,0 +1,14 @@
+# ==============================================================================
+# Composite Action: .github/lint/action.yml
+# Finalidade:
+#   Executar a verificação estática de código (ESLint) definida em package.json.
+# ==============================================================================
+name: "Run Lint Stage"
+description: "Executa a etapa de análise estática (ESLint) do projeto."
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run ESLint
+      shell: bash
+      run: npm run lint

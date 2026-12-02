@@ -1,0 +1,19 @@
+# ==============================================================================
+# Composite Action: .github/deploy/action.yml
+# Finalidade:
+#   Publicar no GitHub Pages o artefato estático gerado pela etapa de build.
+# ==============================================================================
+name: "Run Deploy Stage"
+description: "Executa o deploy do artefato estático para o GitHub Pages."
+
+outputs:
+  page_url:
+    description: "URL pública gerada após o deploy no GitHub Pages"
+    value: ${{ steps.deployment.outputs.page_url }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

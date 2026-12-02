@@ -1,3 +1,9 @@
+# ==============================================================================
+# Workflow Orquestrador: .github/workflows/main.yml
+# Finalidade:
+#   Coordenar as etapas modulares da pipeline (changes -> lint -> build -> deploy)
+#   aplicando gatilhos condicionais baseados nos arquivos modificados.
+# ==============================================================================
 name: CI/CD Pipeline
 
 on:
@@ -5,6 +11,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      force_all:
+        description: "Forçar execução completa (lint, build e deploy)"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -16,8 +28,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  changes:
+    name: Detect Changes
+    uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+    with:
+      force_all: ${{ github.event_name == 'workflow_dispatch' && inputs.force_all == true }}
+
+  lint:
+    name: Lint
+    needs: changes
+    if: ${{ needs.changes.outputs.run_lint == 'true' }}
+    uses: ./.github/workflows/lint.yml
+    permissions:
+      contents: read
+
   build:
     name: Build
+    needs: [changes, lint]
+    # O uso de !cancelled() evita que o GitHub Actions bloqueie o build quando 'lint' for pulado (skipped).
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.lint.result == 'success' || needs.lint.result == 'skipped') && needs.changes.outputs.run_build == 'true' }}
     uses: ./.github/workflows/build.yml
     permissions:
       contents: read
@@ -26,7 +57,8 @@ jobs:
 
   deploy:
     name: Deploy
-    needs: build
+    needs: [changes, build]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.build.result == 'success' && needs.changes.outputs.run_deploy == 'true' }}
     uses: ./.github/workflows/deploy.yml
     permissions:
       pages: write

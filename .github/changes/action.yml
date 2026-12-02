@@ -1,0 +1,53 @@
+# ==============================================================================
+# Composite Action: .github/changes/action.yml
+# Finalidade:
+#   Orquestrar a detecção condicional de arquivos alterados delegando o cálculo
+#   das flags (run_lint, run_build, run_deploy) ao script detect-changes.sh.
+# ==============================================================================
+name: "Detect Pipeline Stage Changes"
+description: "Determina quais etapas da pipeline precisam ser executadas com base nos arquivos alterados."
+
+inputs:
+  force-all:
+    description: "Se 'true', força execução de todas as etapas"
+    required: false
+    default: "false"
+  event-name:
+    description: "Nome do evento GitHub Actions"
+    required: true
+  before-sha:
+    description: "Commit anterior ao push"
+    required: false
+    default: ""
+  after-sha:
+    description: "Commit atual do evento"
+    required: true
+  base-ref:
+    description: "Branch base para eventos pull_request"
+    required: false
+    default: ""
+
+outputs:
+  run_lint:
+    description: "Indica se a etapa de lint deve rodar ('true' ou 'false')"
+    value: ${{ steps.detect.outputs.run_lint }}
+  run_build:
+    description: "Indica se a etapa de build deve rodar ('true' ou 'false')"
+    value: ${{ steps.detect.outputs.run_build }}
+  run_deploy:
+    description: "Indica se a etapa de deploy deve rodar ('true' ou 'false')"
+    value: ${{ steps.detect.outputs.run_deploy }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Evaluate changed files per pipeline stage
+      id: detect
+      shell: bash
+      env:
+        FORCE_ALL: ${{ inputs.force-all }}
+        EVENT_NAME: ${{ inputs.event-name }}
+        BEFORE_SHA: ${{ inputs.before-sha }}
+        AFTER_SHA: ${{ inputs.after-sha }}
+        BASE_REF: ${{ inputs.base-ref }}
+      run: bash "${{ github.action_path }}/detect-changes.sh"

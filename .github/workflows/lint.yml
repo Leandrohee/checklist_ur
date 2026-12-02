@@ -1,0 +1,19 @@
+# ==============================================================================
+# Workflow Reutilizável: .github/workflows/lint.yml
+# Finalidade:
+#   Validar qualidade e regras estáticas (ESLint) usando o setup compartilhado.
+# ==============================================================================
+name: Lint Application
+
+on:
+  workflow_call:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node environment
+        uses: ./.github/setup
+
+      - name: Run Lint stage
+        uses: ./.github/lint

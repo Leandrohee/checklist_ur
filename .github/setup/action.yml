@@ -1,0 +1,30 @@
+# ==============================================================================
+# Composite Action: .github/setup/action.yml
+# Finalidade:
+#   Centralizar (DRY) o checkout do código, configuração do Node.js com cache
+#   de npm e instalação de dependências para todas as etapas Node da pipeline.
+# ==============================================================================
+name: "Setup Node Environment"
+description: "Realiza checkout, configura Node.js com cache npm e instala dependências."
+
+inputs:
+  node-version:
+    description: "Versão do Node.js utilizada na pipeline"
+    required: false
+    default: "24"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: "npm"
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci || npm install

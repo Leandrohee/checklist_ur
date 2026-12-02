@@ -1,0 +1,28 @@
+# ==============================================================================
+# Composite Action: .github/build/action.yml
+# Finalidade:
+#   Configurar o GitHub Pages, gerar o export estático do Next.js em ./out e
+#   publicar o artefato de build para consumo da etapa de deploy.
+# ==============================================================================
+name: "Run Build Stage"
+description: "Gera o build estático Next.js e envia o artefato para GitHub Pages."
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Pages
+      id: pages
+      uses: actions/configure-pages@v5
+      with:
+        enablement: true
+
+    - name: Build with Next.js
+      shell: bash
+      env:
+        NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      run: npm run build
+
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ./out

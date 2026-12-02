@@ -1,3 +1,9 @@
+# ==============================================================================
+# Workflow Reutilizável: .github/workflows/build.yml
+# Finalidade:
+#   Executar o build estático Next.js usando o setup compartilhado e publicar o
+#   artefato ./out para o deploy no GitHub Pages.
+# ==============================================================================
 name: Build Application
 
 on:
@@ -7,29 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Setup Node environment
+        uses: ./.github/setup
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Install dependencies
-        run: npm ci || npm install
-
-      - name: Build with Next.js
-        env:
-          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: npm run build
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./out
+      - name: Run Build stage
+        uses: ./.github/build

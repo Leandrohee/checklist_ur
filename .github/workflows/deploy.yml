@@ -1,3 +1,9 @@
+# ==============================================================================
+# Workflow Reutilizável: .github/workflows/deploy.yml
+# Finalidade:
+#   Publicar o artefato estático gerado pela etapa de build no ambiente
+#   github-pages.
+# ==============================================================================
 name: Deploy Application
 
 on:
@@ -10,6 +16,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Run Deploy stage
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: ./.github/deploy
